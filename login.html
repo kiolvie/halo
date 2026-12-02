@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login – Respawn Gaming Cafe</title>
+  <style>
+:root {
+  --bg:#07070f; --surface:#12121f; --surface2:#1a1a2e;
+  --border:rgba(130,100,255,0.18); --border2:rgba(130,100,255,0.35);
+  --purple:#7c5cfc; --purple2:#9b7fff;
+  --red:#f87171; --text:#f0eeff; --text2:#a89fc8; --text3:#6b6490;
+  --nav-h:68px; --radius:14px; --radius-sm:8px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'Inter','Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+a{text-decoration:none;color:inherit;}
+nav{position:fixed;top:0;left:0;right:0;z-index:1000;height:var(--nav-h);display:flex;align-items:center;justify-content:space-between;padding:0 2.5rem;background:rgba(7,7,15,0.8);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);}
+.logo{font-size:1.25rem;font-weight:800;letter-spacing:1px;color:var(--text);}
+.nav-links{display:flex;gap:2rem;list-style:none;align-items:center;}
+.nav-links a{font-size:0.9rem;font-weight:500;color:var(--text2);transition:color 0.2s;}
+.nav-links a:hover,.nav-links a.active{color:var(--text);}
+.nav-cta{background:var(--purple);color:#fff!important;padding:0.5rem 1.3rem;border-radius:8px;font-weight:600!important;font-size:0.88rem!important;box-shadow:0 0 20px rgba(124,92,252,0.3);}
+.hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;padding:4px;}
+.hamburger span{display:block;width:22px;height:2px;background:var(--text2);border-radius:2px;}
+main{padding-top:var(--nav-h);}
+.btn{display:inline-flex;align-items:center;gap:0.5rem;padding:0.75rem 1.75rem;border-radius:var(--radius-sm);font-family:inherit;font-size:0.95rem;font-weight:600;cursor:pointer;border:none;transition:all 0.2s;}
+.btn-primary{background:var(--purple);color:#fff;box-shadow:0 0 24px rgba(124,92,252,0.4);}
+.btn-primary:hover{background:var(--purple2);transform:translateY(-2px);}
+.btn-full{width:100%;justify-content:center;padding:0.85rem;}
+.form-page{min-height:calc(100vh - var(--nav-h));display:flex;align-items:center;justify-content:center;padding:2rem 1rem;background:radial-gradient(ellipse at 50% 0%,rgba(124,92,252,0.12) 0%,transparent 60%);}
+.form-box{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:2.5rem 2rem;width:100%;max-width:420px;box-shadow:0 20px 60px rgba(0,0,0,0.5),0 0 60px rgba(124,92,252,0.1);position:relative;}
+.form-box::before{content:'';position:absolute;top:0;left:15%;right:15%;height:1px;background:linear-gradient(90deg,transparent,rgba(124,92,252,0.6),transparent);}
+.form-box h2{font-size:1.5rem;font-weight:800;margin-bottom:0.4rem;}
+.form-box .sub{font-size:0.88rem;color:var(--text2);margin-bottom:2rem;}
+.form-group{margin-bottom:1.1rem;}
+.form-group label{display:block;font-size:0.82rem;font-weight:600;color:var(--text2);margin-bottom:0.4rem;}
+.form-group input{width:100%;padding:0.7rem 1rem;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:inherit;font-size:0.95rem;outline:none;transition:border-color 0.2s,box-shadow 0.2s;}
+.form-group input::placeholder{color:var(--text3);}
+.form-group input:focus{border-color:var(--purple);box-shadow:0 0 0 3px rgba(124,92,252,0.15);}
+.form-group input.error{border-color:var(--red);}
+.form-group .err-msg{font-size:0.78rem;color:var(--red);margin-top:0.3rem;display:none;}
+.form-group .err-msg.show{display:block;}
+.form-links{font-size:0.85rem;color:var(--text2);margin-top:1rem;text-align:center;}
+.form-links a{color:var(--purple2);font-weight:600;}
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;background:var(--surface);border:1px solid var(--border2);border-radius:10px;padding:0.85rem 1.3rem;color:var(--text);font-size:0.9rem;font-weight:500;z-index:9999;transform:translateY(80px);opacity:0;transition:all 0.3s cubic-bezier(0.34,1.56,0.64,1);pointer-events:none;max-width:320px;}
+.toast.show{transform:translateY(0);opacity:1;}
+footer{border-top:1px solid var(--border);padding:2.5rem;text-align:center;font-size:0.82rem;color:var(--text3);}
+@media(max-width:768px){
+  .nav-links{display:none;flex-direction:column;position:absolute;top:var(--nav-h);left:0;right:0;background:rgba(13,13,26,0.98);padding:1.5rem 2rem;gap:1.2rem;border-bottom:1px solid var(--border);backdrop-filter:blur(20px);}
+  .nav-links.open{display:flex;}
+  .hamburger{display:flex;}
+  nav{padding:0 1.5rem;}
+}
+  </style>
+</head>
+<body>
+<nav>
+  <a href="index.html" class="logo">RESPAWN</a>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="booking.html">Book a Seat</a></li>
+    <li><a href="games.html">Games</a></li>
+    <li><a href="signup.html">Sign Up</a></li>
+    <li><a href="login.html" class="nav-cta active">Login →</a></li>
+  </ul>
+  <div class="hamburger" onclick="toggleNav()"><span></span><span></span><span></span></div>
+</nav>
+
+<main>
+  <div class="form-page">
+    <div class="form-box">
+      <h2>Welcome Back 👾</h2>
+      <p class="sub">Log in to your Respawn account.</p>
+      <form id="loginForm" novalidate>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" id="lEmail" placeholder="you@example.com" autocomplete="email">
+          <div class="err-msg" id="lEmailErr">Please enter a valid email.</div>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <div style="position:relative;">
+            <input type="password" id="lPassword" placeholder="Enter your password" autocomplete="current-password" style="padding-right:3rem;">
+            <button type="button" onclick="togglePw()" style="position:absolute;right:.8rem;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:1rem;" id="eyeBtn">👁️</button>
+          </div>
+          <div class="err-msg" id="lPasswordErr">Incorrect email or password.</div>
+        </div>
+        <div style="text-align:right;margin-bottom:1rem;">
+          <a href="forgot.html" style="font-size:.82rem;color:#9f5bff;">Forgot password?</a>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Login →</button>
+      </form>
+      <div class="form-links" style="margin-top:1.2rem;">
+        No account yet? <a href="signup.html">Sign Up</a>
+      </div>
+      <div style="margin-top:1.5rem;padding:.9rem 1rem;background:rgba(124,58,237,0.08);border:1px solid rgba(124,58,237,0.2);border-radius:8px;font-size:.8rem;color:var(--text2);line-height:1.8;">
+        💡 <strong style="color:#f0eeff;">Demo Accounts:</strong><br><br>
+        👤 <strong style="color:#f0eeff;">User:</strong><br>
+        Email: <code style="color:#9f5bff;">demo@respawn.com</code><br>
+        Password: <code style="color:#9f5bff;">Demo1234!</code><br><br>
+        🛡️ <strong style="color:#f0eeff;">Admin:</strong><br>
+        Email: <code style="color:#9f5bff;">admin@respawn.com</code><br>
+        Password: <code style="color:#9f5bff;">Admin1234!</code>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer>© 2026 Respawn Gaming Cafe &nbsp;·&nbsp; BSIT-1D Web Development Final Project</footer>
+<div class="toast" id="toast"></div>
+
+<script>
+function toggleNav(){ document.getElementById('navLinks').classList.toggle('open'); }
+function togglePw(){
+  const i=document.getElementById('lPassword'),b=document.getElementById('eyeBtn');
+  i.type=i.type==='password'?'text':'password';
+  b.textContent=i.type==='password'?'👁️':'🙈';
+}
+function showErr(id,msg){document.getElementById(id).classList.add('error');const e=document.getElementById(id+'Err');e.textContent=msg;e.classList.add('show');}
+function clearErr(id){document.getElementById(id).classList.remove('error');document.getElementById(id+'Err').classList.remove('show');}
+['lEmail','lPassword'].forEach(id=>document.getElementById(id).addEventListener('input',()=>clearErr(id)));
+
+document.getElementById('loginForm').addEventListener('submit',function(e){
+  e.preventDefault(); let valid=true;
+  const email=document.getElementById('lEmail').value.trim();
+  const pw=document.getElementById('lPassword').value;
+  if(!email||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){showErr('lEmail','Enter a valid email.');valid=false;}
+  if(!pw){showErr('lPassword','Please enter your password.');valid=false;}
+  if(!valid) return;
+
+  const users=JSON.parse(localStorage.getItem('respawnUsers')||'[]');
+  const demo={email:'demo@respawn.com',password:'Demo1234!',name:'Demo Player',role:'user'};
+  const admin={email:'admin@respawn.com',password:'Admin1234!',name:'Admin',role:'admin'};
+  const found=[...users,demo,admin].find(u=>u.email===email&&u.password===pw);
+
+  if(!found){showErr('lPassword','Incorrect email or password.');return;}
+
+  localStorage.setItem('respawnCurrentUser',JSON.stringify({email:found.email,name:found.name,role:found.role}));
+  showToast('✅ Welcome back, '+found.name+'!');
+  setTimeout(()=>{
+    if(found.role==='admin') window.location.href='admin.html';
+    else window.location.href='booking.html';
+  },1500);
+});
+
+function showToast(msg){
+  const t=document.getElementById('toast');t.textContent=msg;
+  t.className='toast show';setTimeout(()=>t.className='toast',3500);
+}
+</script>
+</body>
+</html>

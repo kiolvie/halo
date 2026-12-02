@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Book a Seat – Respawn Gaming Cafe</title>
+  <style>
+
+:root {
+  --bg:        #07070f;
+  --bg2:       #0d0d1a;
+  --surface:   #12121f;
+  --surface2:  #1a1a2e;
+  --border:    rgba(130,100,255,0.18);
+  --border2:   rgba(130,100,255,0.35);
+  --purple:    #7c5cfc;
+  --purple2:   #9b7fff;
+  --purple-glow: rgba(124,92,252,0.35);
+  --cyan:      #22d3ee;
+  --green:     #4ade80;
+  --red:       #f87171;
+  --yellow:    #fbbf24;
+  --text:      #f0eeff;
+  --text2:     #a89fc8;
+  --text3:     #6b6490;
+  --muted:     #6b6490;
+  --nav-h:     68px;
+  --radius:    14px;
+  --radius-sm: 8px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+a { text-decoration: none; color: inherit; }
+img { max-width: 100%; }
+
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+  height: var(--nav-h);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 2.5rem;
+  background: rgba(7,7,15,0.8);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+}
+.logo { font-size: 1.25rem; font-weight: 800; letter-spacing: 1px; color: var(--text); }
+.logo .dot { color: var(--purple); }
+.nav-links { display: flex; gap: 2rem; list-style: none; align-items: center; }
+.nav-links a { font-size: 0.9rem; font-weight: 500; color: var(--text2); transition: color 0.2s; }
+.nav-links a:hover, .nav-links a.active { color: var(--text); }
+.nav-cta {
+  background: var(--purple); color: #fff !important;
+  padding: 0.5rem 1.3rem; border-radius: 8px;
+  font-weight: 600 !important; font-size: 0.88rem !important;
+  transition: background 0.2s, box-shadow 0.2s, transform 0.15s !important;
+  box-shadow: 0 0 20px rgba(124,92,252,0.3);
+}
+.nav-cta:hover { background: var(--purple2) !important; box-shadow: 0 0 30px rgba(124,92,252,0.5) !important; transform: translateY(-1px); }
+.hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; padding: 4px; }
+.hamburger span { display: block; width: 22px; height: 2px; background: var(--text2); border-radius: 2px; transition: all 0.3s; }
+main { padding-top: var(--nav-h); }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  padding: 0.75rem 1.75rem; border-radius: var(--radius-sm);
+  font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  font-size: 0.95rem; font-weight: 600;
+  cursor: pointer; border: none; transition: all 0.2s; letter-spacing: 0.2px;
+}
+.btn-primary { background: var(--purple); color: #fff; box-shadow: 0 0 24px rgba(124,92,252,0.4); }
+.btn-primary:hover { background: var(--purple2); box-shadow: 0 0 36px rgba(124,92,252,0.6); transform: translateY(-2px); }
+.btn-full { width: 100%; justify-content: center; padding: 0.85rem; }
+
+.seat-legend { display: flex; gap: 1.2rem; margin-bottom: 1.2rem; flex-wrap: wrap; }
+.legend-item { display: flex; align-items: center; gap: 0.45rem; font-size: 0.82rem; color: var(--text2); }
+.legend-dot { width: 14px; height: 14px; border-radius: 4px; }
+.dot-available { background: var(--green); }
+.dot-taken     { background: #2d2d4a; }
+.dot-selected  { background: var(--purple); }
+
+.booking-layout {
+  display: grid; grid-template-columns: 1fr 300px;
+  gap: 1.5rem; max-width: 1100px; margin: 0 auto;
+  padding: 2rem 1.5rem;
+}
+
+.seat-grid {
+  display: grid; grid-template-columns: repeat(5,1fr);
+  gap: 8px; margin-bottom: 1rem;
+}
+.seat {
+  aspect-ratio: 1; border-radius: 10px;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  font-size: 0.65rem; font-weight: 700;
+  cursor: pointer; border: 1px solid transparent;
+  transition: all 0.15s;
+}
+.seat:hover:not(.taken) { transform: scale(1.1); }
+.seat.available { background: rgba(74,222,128,0.1); border-color: rgba(74,222,128,0.4); color: var(--green); }
+.seat.taken { background: rgba(255,255,255,0.03); border-color: rgba(255,255,255,0.06); color: var(--text3); cursor: not-allowed; }
+.seat.selected { background: rgba(124,92,252,0.2); border-color: var(--purple); color: var(--purple2); box-shadow: 0 0 14px rgba(124,92,252,0.4); }
+.seat-icon { font-size: 1.2rem; }
+.seat-label { font-size: 0.6rem; margin-top: 2px; }
+
+.booking-panel {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 1.5rem;
+  position: sticky; top: calc(var(--nav-h) + 1rem);
+  height: fit-content;
+}
+.booking-panel h3 { font-size: 0.95rem; font-weight: 700; margin-bottom: 1.2rem; color: var(--text2); }
+
+.selected-seat-display {
+  background: rgba(124,92,252,0.08); border: 1px solid rgba(124,92,252,0.25);
+  border-radius: 8px; padding: 0.65rem 0.9rem;
+  font-size: 0.88rem; color: var(--text);
+  min-height: 40px; display: flex; align-items: center; margin-bottom: 1rem;
+}
+.price-display { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 1rem; margin: 1rem 0; }
+.price-row { display: flex; justify-content: space-between; font-size: 0.84rem; color: var(--text2); margin-bottom: 0.4rem; }
+.price-row.total { font-size: 0.95rem; font-weight: 700; color: var(--purple2); margin-top: 0.6rem; padding-top: 0.6rem; border-top: 1px solid var(--border); }
+
+.form-group { margin-bottom: 1.1rem; }
+.form-group label { display: block; font-size: 0.82rem; font-weight: 600; color: var(--text2); margin-bottom: 0.4rem; }
+.form-group input,
+.form-group select {
+  width: 100%; padding: 0.7rem 1rem;
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: 8px; color: var(--text);
+  font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  font-size: 0.95rem; outline: none; transition: border-color 0.2s, box-shadow 0.2s;
+}
+.form-group input::placeholder { color: var(--text3); }
+.form-group input:focus, .form-group select:focus { border-color: var(--purple); box-shadow: 0 0 0 3px rgba(124,92,252,0.15); }
+.form-group input.error { border-color: var(--red); }
+.form-group .err-msg { font-size: 0.78rem; color: var(--red); margin-top: 0.3rem; display: none; }
+.form-group .err-msg.show { display: block; }
+
+.toast {
+  position: fixed; bottom: 1.5rem; right: 1.5rem;
+  background: var(--surface); border: 1px solid var(--border2);
+  border-radius: 10px; padding: 0.85rem 1.3rem;
+  color: var(--text); font-size: 0.9rem; font-weight: 500;
+  box-shadow: 0 8px 30px rgba(0,0,0,0.4), 0 0 20px rgba(124,92,252,0.1);
+  z-index: 9999; transform: translateY(80px); opacity: 0;
+  transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  pointer-events: none; max-width: 320px;
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+.toast.error { border-color: rgba(248,113,113,0.5); }
+
+footer {
+  border-top: 1px solid var(--border);
+  padding: 2.5rem 2.5rem;
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 1rem;
+}
+.footer-left p { font-size: 0.82rem; color: var(--text3); }
+
+@media (max-width: 768px) {
+  .nav-links { display: none; flex-direction: column; position: absolute; top: var(--nav-h); left: 0; right: 0; background: rgba(13,13,26,0.98); padding: 1.5rem 2rem; gap: 1.2rem; border-bottom: 1px solid var(--border); backdrop-filter: blur(20px); }
+  .nav-links.open { display: flex; }
+  .hamburger { display: flex; }
+  nav { padding: 0 1.5rem; }
+  .booking-layout { grid-template-columns: 1fr; }
+  .booking-panel { position: static; }
+  .seat-grid { grid-template-columns: repeat(4,1fr); }
+  footer { flex-direction: column; text-align: center; }
+}
+@media (max-width: 600px) {
+  .seat-grid { grid-template-columns: repeat(3,1fr); }
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="index.html" class="logo">RESPAWN</a>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="booking.html" class="active">Book a Seat</a></li>
+    <li><a href="games.html">Games</a></li>
+    <li><a href="signup.html">Sign Up</a></li>
+    <li><a href="#" onclick="logout()" class="nav-cta">Logout →</a></li>
+  </ul>
+  <div class="hamburger" onclick="toggleNav()"><span></span><span></span><span></span></div>
+</nav>
+
+<main>
+  <div style="padding:2rem 1.5rem 0.5rem;max-width:1150px;margin:0 auto;">
+    <div style="display:inline-flex;align-items:center;gap:0.4rem;padding:0.3rem 0.9rem;background:rgba(124,92,252,0.12);border:1px solid rgba(124,92,252,0.3);border-radius:999px;font-size:0.78rem;font-weight:600;color:var(--purple2);margin-bottom:.8rem;">🗺️ Seat Booking</div>
+    <h1 style="font-size:1.8rem;font-weight:800;margin-bottom:.3rem;">Book a PC Seat</h1>
+    <p style="color:var(--muted);font-size:.95rem;">Click an available seat, fill in your details, and confirm your booking.</p>
+  </div>
+
+  <div class="booking-layout">
+
+    <!-- LEFT -->
+    <div>
+      <h2 style="font-size:1.1rem;font-weight:700;margin-bottom:1.2rem;color:var(--text2);">🗺️ Live Seat Map</h2>
+
+      <div class="seat-legend">
+        <div class="legend-item"><div class="legend-dot dot-available"></div> Available</div>
+        <div class="legend-item"><div class="legend-dot dot-selected"></div> Selected</div>
+        <div class="legend-item"><div class="legend-dot dot-taken"></div> Taken</div>
+      </div>
+
+      <p style="font-size:.8rem;color:var(--muted);margin-bottom:.5rem;font-weight:600;letter-spacing:.5px;">ROW A — REGULAR STATIONS (₱20/hr)</p>
+      <div class="seat-grid" id="rowA"></div>
+
+      <p style="font-size:.8rem;color:var(--muted);margin:1.2rem 0 .5rem;font-weight:600;letter-spacing:.5px;">ROW B — VIP STATIONS ⚡ (₱40/hr)</p>
+      <div class="seat-grid" id="rowB"></div>
+
+      <!-- FORM -->
+      <div style="background:rgba(13,13,26,0.8);border:1px solid rgba(124,58,237,0.2);border-radius:16px;padding:1.75rem;margin-top:2rem;position:relative;overflow:hidden;">
+        <div style="position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(124,58,237,0.5),transparent);"></div>
+        <h3 style="font-size:1rem;font-weight:700;margin-bottom:1.5rem;color:#9f5bff;">📋 Booking Details</h3>
+        <form id="bookingForm" novalidate>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+            <div class="form-group">
+              <label>Your Name *</label>
+              <input type="text" id="bName" placeholder="e.g. Juan dela Cruz">
+              <div class="err-msg" id="bNameErr">Please enter your name.</div>
+            </div>
+            <div class="form-group">
+              <label>Contact Number *</label>
+              <input type="tel" id="bPhone" placeholder="09xxxxxxxxx">
+              <div class="err-msg" id="bPhoneErr">Enter a valid 11-digit number.</div>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+            <div class="form-group">
+              <label>Date *</label>
+              <input type="date" id="bDate">
+              <div class="err-msg" id="bDateErr">Please choose a date.</div>
+            </div>
+            <div class="form-group">
+              <label>Start Time *</label>
+              <input type="time" id="bTime" value="10:00">
+              <div class="err-msg" id="bTimeErr">Please choose a time.</div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Number of Hours *</label>
+            <select id="bHours">
+              <option value="1">1 hour</option>
+              <option value="2" selected>2 hours</option>
+              <option value="3">3 hours</option>
+              <option value="4">4 hours</option>
+              <option value="5">5 hours</option>
+              <option value="6">6 hours</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary btn-full" style="margin-top:.3rem;">Confirm Booking →</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="booking-panel">
+      <h3>🧾 Booking Summary</h3>
+      <div class="form-group" style="margin-bottom:.75rem;">
+        <label style="font-size:.75rem;letter-spacing:.5px;">SELECTED SEAT</label>
+        <div class="selected-seat-display" id="selectedDisplay">No seat selected yet</div>
+      </div>
+      <div class="price-display">
+        <div class="price-row"><span>Station Type</span><span id="stationType">—</span></div>
+        <div class="price-row"><span>Rate / hour</span><span id="rateDisplay">—</span></div>
+        <div class="price-row"><span>Hours</span><span id="hoursDisplay">—</span></div>
+        <div class="price-row"><span>Subtotal</span><span id="subtotalDisplay">—</span></div>
+        <div class="price-row total"><span>TOTAL</span><span id="totalDisplay">₱0</span></div>
+      </div>
+      <div style="font-size:.78rem;color:var(--muted);line-height:1.6;padding:.75rem;background:rgba(255,255,255,0.03);border-radius:8px;border:1px solid var(--border);">
+        🖥️ Regular — ₱20/hr<br>
+        ⚡ VIP — ₱40/hr<br><br>
+        Pay at the cashier when you arrive. This booking reserves your seat.
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<footer>
+  <span class="logo">RESPAWN</span>
+  <p>© 2026 Respawn Gaming Cafe &nbsp;·&nbsp; BSIT-1D Web Development Final Project</p>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== LOGIN CHECK =====
+const currentUser = JSON.parse(localStorage.getItem('respawnCurrentUser') || 'null');
+if (!currentUser) {
+  document.body.innerHTML = `
+    <div style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#07070f;font-family:'Segoe UI',sans-serif;text-align:center;padding:2rem;">
+      <div style="font-size:3rem;margin-bottom:1.5rem;">🔒</div>
+      <h2 style="color:#f0eeff;font-size:1.6rem;font-weight:800;margin-bottom:.5rem;">Login Required</h2>
+      <p style="color:#a89fc8;margin-bottom:2rem;">You must be logged in to book a seat.</p>
+      <a href="login.html" style="background:#7c5cfc;color:#fff;padding:.75rem 2rem;border-radius:8px;font-weight:700;font-size:1rem;text-decoration:none;">Go to Login →</a>
+      <a href="index.html" style="color:#6b6490;margin-top:1rem;font-size:.85rem;display:block;text-decoration:none;">← Back to Home</a>
+    </div>
+  `;
+  throw new Error('Not logged in');
+}
+
+function toggleNav(){ document.getElementById('navLinks').classList.toggle('open'); }
+
+function logout(){
+  localStorage.removeItem('respawnCurrentUser');
+  window.location.href = 'login.html';
+}
+
+const rowAData = [false, false, false, true, false, false, false, false, false, false];
+const rowBData = [false, false, false, false, false, false, false, false, false, false];
+let selectedSeat = null;
+
+function buildSeats(data, containerId, type, rate){
+  const container = document.getElementById(containerId);
+  data.forEach((taken, i) => {
+    const num = String(i+1).padStart(2,'0');
+    const id = type + num;
+    const div = document.createElement('div');
+    div.className = 'seat ' + (taken ? 'taken' : 'available');
+    div.dataset.id = id; div.dataset.type = type;
+    div.dataset.rate = rate; div.dataset.taken = taken;
+    div.innerHTML = `<span class="seat-icon">${taken ? '🔴' : '💻'}</span><span class="seat-label">${id}</span>`;
+    if(!taken) div.addEventListener('click', () => selectSeat(div));
+    container.appendChild(div);
+  });
+}
+
+buildSeats(rowAData, 'rowA', 'A', 20);
+buildSeats(rowBData, 'rowB', 'B', 40);
+
+function selectSeat(div){
+  if(selectedSeat){
+    selectedSeat.classList.remove('selected');
+    selectedSeat.classList.add('available');
+    selectedSeat.querySelector('.seat-icon').textContent = '💻';
+  }
+  div.classList.remove('available');
+  div.classList.add('selected');
+  div.querySelector('.seat-icon').textContent = '⚡';
+  selectedSeat = div;
+  updateSummary();
+}
+
+function updateSummary(){
+  const hours = parseInt(document.getElementById('bHours').value);
+  if(!selectedSeat){
+    document.getElementById('selectedDisplay').textContent = 'No seat selected yet';
+    ['stationType','rateDisplay','hoursDisplay','subtotalDisplay'].forEach(id => document.getElementById(id).textContent = '—');
+    document.getElementById('totalDisplay').textContent = '₱0';
+    return;
+  }
+  const id = selectedSeat.dataset.id;
+  const type = selectedSeat.dataset.type;
+  const rate = parseInt(selectedSeat.dataset.rate);
+  const total = rate * hours;
+  document.getElementById('selectedDisplay').textContent = `Seat ${id}`;
+  document.getElementById('stationType').textContent = type === 'B' ? '⚡ VIP' : '🖥️ Regular';
+  document.getElementById('rateDisplay').textContent = `₱${rate}.00`;
+  document.getElementById('hoursDisplay').textContent = `${hours} hr${hours > 1 ? 's' : ''}`;
+  document.getElementById('subtotalDisplay').textContent = `₱${total}.00`;
+  document.getElementById('totalDisplay').textContent = `₱${total}.00`;
+}
+
+document.getElementById('bHours').addEventListener('change', updateSummary);
+
+const today = new Date().toISOString().split('T')[0];
+document.getElementById('bDate').min = today;
+document.getElementById('bDate').value = today;
+
+function showErr(id, msg){ document.getElementById(id).classList.add('error'); const e = document.getElementById(id+'Err'); e.textContent = msg; e.classList.add('show'); }
+function clearErr(id){ document.getElementById(id).classList.remove('error'); document.getElementById(id+'Err').classList.remove('show'); }
+['bName','bPhone','bDate','bTime'].forEach(id => document.getElementById(id).addEventListener('input', () => clearErr(id)));
+
+document.getElementById('bookingForm').addEventListener('submit', function(e){
+  e.preventDefault();
+
+  let valid = true;
+  const name = document.getElementById('bName').value.trim();
+  const phone = document.getElementById('bPhone').value.trim();
+  const date = document.getElementById('bDate').value;
+  const time = document.getElementById('bTime').value;
+  const hours = document.getElementById('bHours').value;
+
+  if(!name){ showErr('bName','Please enter your name.'); valid = false; }
+  if(!/^09\d{9}$/.test(phone)){ showErr('bPhone','Enter a valid 11-digit PH number.'); valid = false; }
+  if(!date){ showErr('bDate','Please choose a date.'); valid = false; }
+  if(!time){ showErr('bTime','Please choose a time.'); valid = false; }
+  if(!selectedSeat){ showToast('Please select a seat first!', true); valid = false; }
+  if(!valid) return;
+
+  const id = selectedSeat.dataset.id;
+  const rate = parseInt(selectedSeat.dataset.rate);
+  const total = rate * parseInt(hours);
+  const type = selectedSeat.dataset.type === 'B' ? 'VIP' : 'Regular';
+
+  const confirmed = confirm(
+    `📋 Booking Confirmation\n\n` +
+    `Name: ${name}\nSeat: ${id} (${type})\nDate: ${date}\nTime: ${time}\nHours: ${hours}\nTotal: ₱${total}\n\nConfirm your booking?`
+  );
+  if(!confirmed) return;
+
+  selectedSeat.classList.remove('selected');
+  selectedSeat.classList.add('taken');
+  selectedSeat.querySelector('.seat-icon').textContent = '🔴';
+  selectedSeat.style.cursor = 'not-allowed';
+  selectedSeat = null;
+  updateSummary();
+
+  const bookings = JSON.parse(localStorage.getItem('respawnBookings') || '[]');
+  bookings.push({name, phone, seat:id, type, date, time, hours, total, bookedAt: new Date().toISOString()});
+  localStorage.setItem('respawnBookings', JSON.stringify(bookings));
+
+  document.getElementById('bookingForm').reset();
+  document.getElementById('bDate').value = today;
+  showToast(`✅ Seat ${id} booked for ${name}! See you at Respawn.`);
+});
+
+function showToast(msg, err=false){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (err ? ' error' : '');
+  setTimeout(() => t.className = 'toast', 3500);
+}
+</script>
+</body>
+</html>
